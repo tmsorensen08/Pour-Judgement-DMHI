@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour Judgement</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E8F0EA;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+:root{
+  --sage:#2D6A4F;--sage-light:#52B788;--sage-pale:#D8F3DC;--sage-mid:#40916C;
+  --ink:#111827;--muted:#6B7280;
+  --surface:#FFFFFF;--surface2:#F9FAFB;
+  --border:#E5E7EB;--border2:#D1D5DB;
+  --blue-pale:#EFF6FF;--blue-mid:#1D4ED8;--blue-border:#BFDBFE;--blue-dark:#1E3A8A;
+  --amber-pale:#FFFBEB;--amber-mid:#D97706;--amber-border:#FDE68A;
+  --border-radius-xl:24px;--border-radius-lg:12px;--border-radius-md:8px;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+.phone-frame{
+  width:100%;max-width:390px;margin:0 auto;
+  background:var(--surface2);border-radius:var(--border-radius-xl);
+  border:0.5px solid var(--border);
+  height:780px;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+}
+.screen{display:none;flex-direction:column;position:absolute;inset:0;bottom:64px;overflow-y:auto;overflow-x:hidden}
+.screen.active{display:flex}
+.status-bar{padding:12px 20px 8px;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.module-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.module-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;flex-shrink:0}
+.module-badge.wk2{background:#EFF6FF;color:#1D4ED8;border:0.5px solid #BFDBFE}
+.module-badge.wk3{background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light)}
+.format-toggle{display:flex;gap:6px}
+.fmt-btn{font-size:11px;color:var(--muted);border:0.5px solid var(--border);padding:3px 8px;border-radius:20px;cursor:pointer;background:none}
+.fmt-btn.active{color:var(--sage);border-color:var(--sage-light);background:var(--sage-pale)}
+.back-btn{background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;color:var(--sage);font-size:13px;padding:0}
+.step-counter{font-size:12px;color:var(--muted);font-weight:500}
+.q-header{padding:20px 20px 14px;background:var(--surface);flex-shrink:0}
+.q-header h2{font-size:18px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.q-header p{font-size:13px;color:var(--muted);line-height:1.5}
+.progress-bar{display:flex;justify-content:center;gap:8px;padding:12px 20px 0;background:var(--surface);flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all .3s;flex-shrink:0}
+.dot.done{background:var(--sage-mid)}
+.dot.active{width:24px;border-radius:3px;background:var(--sage-light)}
+.primary-btn{width:100%;padding:14px;border-radius:var(--border-radius-lg);background:var(--sage);border:none;color:white;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;flex-shrink:0}
+.primary-btn:disabled{opacity:.4;pointer-events:none}
+.primary-btn:active{transform:scale(.98)}
+.btn-area{padding:16px 20px;flex-shrink:0;background:var(--surface2)}
+.scenario-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);cursor:pointer;transition:all .15s;flex-shrink:0}
+.scenario-card:hover{border-color:var(--sage-light);background:var(--sage-pale)}
+.scenario-icon{width:40px;height:40px;border-radius:var(--border-radius-md);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:0.5px solid var(--border)}
+.scenario-text h3{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:2px}
+.scenario-text p{font-size:12px;color:var(--muted)}
+.bubble{border-radius:var(--border-radius-lg);padding:14px;border:0.5px solid var(--border);flex-shrink:0}
+.bubble.trigger{background:var(--blue-pale);border-color:var(--blue-border)}
+.bubble.trigger p{font-size:14px;color:var(--blue-dark);line-height:1.5}
+.bubble.response{background:var(--surface);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:all .15s;min-height:72px;justify-content:center}
+.bubble.response.filled{background:var(--sage-pale);border-color:var(--sage-light)}
+.bubble.response p{font-size:14px;color:var(--sage);line-height:1.5;font-weight:500}
+.tap-hint{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.if-badge,.then-badge{font-size:11px;font-weight:600;padding:4px 8px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.if-badge{background:var(--blue-pale);color:var(--blue-mid);border:0.5px solid var(--blue-border)}
+.then-badge{background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light)}
+.label-col{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0}
+.connector-line{flex:1;border-left:1.5px dashed var(--border);margin:4px 0;min-height:12px}
+.bubble-row{display:flex;align-items:stretch;gap:12px;flex-shrink:0}
+.tray-overlay{position:absolute;inset:0;bottom:64px;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:10}
+.tray-overlay.open{display:flex}
+.tray{width:100%;background:var(--surface);border-radius:20px 20px 0 0;padding:20px;max-height:75%;overflow-y:auto}
+.tray-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.strategy-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border:0.5px solid var(--border);border-radius:var(--border-radius-lg);cursor:pointer;margin-bottom:10px;transition:all .15s;background:var(--surface2);flex-shrink:0}
+.strategy-item:hover{border-color:var(--sage-light);background:var(--sage-pale)}
+.strategy-item i{font-size:18px;color:var(--sage-mid);margin-top:1px;flex-shrink:0}
+.strategy-item p{font-size:14px;color:var(--ink);line-height:1.45}
+.plan-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden;flex-shrink:0}
+.plan-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px}
+.plan-row+.plan-row{border-top:0.5px solid var(--border)}
+.plan-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;margin-top:1px}
+.plan-badge.if-b{background:var(--blue-pale);color:var(--blue-mid);border:0.5px solid var(--blue-border)}
+.plan-badge.then-b{background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light)}
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--surface);border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px 8px;z-index:20}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:.4;transition:opacity .15s;min-width:44px;color:var(--ink)}
+.nav-item.active{opacity:1}
+.nav-item svg{color:var(--ink)}
+.nav-item span{font-size:10px;color:var(--muted)}
+.nav-log-btn{width:52px;height:52px;border-radius:50%;background:var(--sage);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:-20px;flex-shrink:0;box-shadow:0 4px 12px rgba(45,106,79,.4)}
+.nav-log-btn i{font-size:24px;color:white}
+.nav-center{display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-center span{font-size:10px;color:var(--muted)}
+.emotion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px 16px;flex-shrink:0}
+.emotion-chip{padding:12px 14px;border:0.5px solid var(--border);border-radius:var(--border-radius-lg);cursor:pointer;background:var(--surface);transition:all .15s;display:flex;align-items:center;gap:10px}
+.emotion-chip.sel{border-color:var(--sage-light);background:var(--sage-pale)}
+.emotion-chip.sel .ec-label{color:var(--sage)}
+.ec-icon{font-size:20px;width:24px;text-align:center;flex-shrink:0}
+.ec-label{font-size:13px;font-weight:500;color:var(--ink)}
+.ec-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.yn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px 16px;flex-shrink:0}
+.yn-btn{padding:14px;border:0.5px solid var(--border);border-radius:var(--border-radius-lg);cursor:pointer;background:var(--surface);font-size:14px;font-weight:500;color:var(--ink);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.yn-btn:hover{border-color:var(--border2)}
+.yn-btn.sel-yes{border-color:var(--sage-light);background:var(--sage-pale);color:var(--sage)}
+.yn-btn.sel-no{border-color:var(--blue-border);background:var(--blue-pale);color:var(--blue-mid)}
+.intensity-wrap{padding:0 20px 16px;flex-shrink:0}
+.intensity-track{display:flex;justify-content:space-between;margin-bottom:8px}
+.intensity-track span{font-size:11px;color:var(--muted)}
+.intensity-bar{display:flex;gap:6px;margin-bottom:8px}
+.int-seg{flex:1;height:8px;border-radius:4px;background:var(--surface2);border:0.5px solid var(--border);cursor:pointer;transition:all .15s}
+.int-seg.lit{background:var(--sage-light);border-color:var(--sage)}
+.intensity-label{text-align:center;font-size:13px;color:var(--muted)}
+.journal-wrap{padding:0 20px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.journal-prompt{font-size:13px;color:var(--muted);line-height:1.5;font-style:italic;padding:10px 14px;background:var(--surface2);border-left:3px solid var(--sage-light);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;flex-shrink:0}
+.journal-wrap textarea{width:100%;height:140px;border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:12px 14px;font-size:14px;color:var(--ink);background:var(--surface);resize:none;font-family:var(--font-sans);line-height:1.6;outline:none;flex-shrink:0}
+.journal-wrap textarea:focus{border-color:var(--sage-light)}
+.journal-wrap textarea::placeholder{color:var(--muted)}
+.char-count{font-size:11px;color:var(--muted);text-align:right;flex-shrink:0}
+.summary-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden;flex-shrink:0}
+.summary-row{display:flex;align-items:flex-start;justify-content:space-between;padding:11px 16px;gap:12px}
+.summary-row+.summary-row{border-top:0.5px solid var(--border)}
+.sr-label{font-size:12px;color:var(--muted);flex-shrink:0}
+.sr-val{font-size:13px;color:var(--ink);font-weight:500;text-align:right}
+.shield-icon-wrap{width:80px;height:80px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;border:2px solid var(--sage-light);flex-shrink:0}
+.shield-icon-wrap i{font-size:38px;color:var(--sage)}
+.complete-icon{width:72px;height:72px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;border:2px solid var(--sage-light);flex-shrink:0}
+.complete-icon i{font-size:34px;color:var(--sage)}
+.checkin-note{display:flex;align-items:flex-start;gap:10px;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--border-radius-md);padding:12px 14px;flex-shrink:0}
+.checkin-note p{font-size:12px;color:var(--muted);line-height:1.45}
+/* Motivation banner */
+.motivation-banner{background:linear-gradient(135deg,#1B4332 0%,#2D6A4F 100%);border-radius:var(--border-radius-lg);padding:16px 18px;flex-shrink:0;position:relative;overflow:hidden}
+.motivation-banner::after{content:'';position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.06)}
+.motivation-banner .mot-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:6px}
+.motivation-banner .mot-text{font-size:14px;color:white;line-height:1.5;font-style:italic}
+/* Week progress bar */
+.week-track{display:flex;gap:4px;margin-top:8px}
+.week-dot{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.week-dot.done{background:var(--sage-light)}
+/* Toolkit cards */
+.toolkit-card{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);cursor:pointer;transition:all .15s;flex-shrink:0}
+.toolkit-card:hover{border-color:var(--sage-light);background:var(--sage-pale)}
+.toolkit-icon{width:44px;height:44px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.toolkit-text{flex:1}
+.toolkit-text h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.toolkit-text p{font-size:12px;color:var(--muted);line-height:1.4}
+.toolkit-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.06em;margin-top:5px;display:inline-block}
+/* AUDIT banner */
+.audit-banner{background:var(--amber-pale);border:0.5px solid var(--amber-border);border-radius:var(--border-radius-lg);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;flex-shrink:0}
+.audit-banner i{color:var(--amber-mid);font-size:18px;flex-shrink:0;margin-top:1px}
+.audit-banner p{font-size:13px;color:#78350F;line-height:1.45}
+.audit-banner strong{font-weight:600}
+/* Home stat row */
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat-cell{background:var(--surface);border-radius:var(--border-radius-md);padding:12px;border:0.5px solid var(--border);text-align:center}
+.stat-cell .sv{font-size:22px;font-weight:600;color:var(--ink)}
+.stat-cell .sv.green{color:var(--sage)}
+.stat-cell .sl{font-size:11px;color:var(--muted);margin-top:2px}
+/* Module progress strip */
+.mod-strip{display:flex;gap:6px;padding:0 20px 14px;flex-shrink:0;overflow-x:auto}
+.mod-pip{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.mod-pip-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1.5px solid var(--border);color:var(--muted);background:var(--surface)}
+.mod-pip-dot.done{background:var(--sage);color:white;border-color:var(--sage)}
+.mod-pip-dot.active{background:var(--sage-pale);color:var(--sage);border-color:var(--sage-light)}
+.mod-pip span{font-size:9px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;max-width:40px;text-align:center;line-height:1.3}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#weekSlider::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Pour Judgement — 8-week eCBT app for young adults</h2>
+
+<div class="phone-frame">
+
+  <!-- ═══════════════════════════════════════════
+       HOME / DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div class="screen active" id="home">
+    <div class="status-bar">
+      <span class="module-label">Pour Judgement</span>
+      <span style="font-size:12px;color:var(--muted);font-weight:500">Week 3 of 8</span>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+
+      <!-- Greeting -->
+      <div style="flex-shrink:0">
+        <p style="font-size:20px;font-weight:600;color:var(--ink);margin-bottom:3px" id="homeGreeting">Good evening, Alex.</p>
+        <p style="font-size:13px;color:var(--muted)">Keep going — you're more than a third of the way there.</p>
+      </div>
+
+      <!-- Motivation banner -->
+      <div class="motivation-banner" style="flex-shrink:0">
+        <p class="mot-label">My reason</p>
+        <p class="mot-text" id="motText">"I want to drink less because I want to feel sharper at lectures and actually remember my weekends."</p>
+      </div>
+
+      <!-- Shield library (replaces AUDIT banner) -->
+      <div style="flex-shrink:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <p style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em">My Shields</p>
+          <button onclick="goTo('s0')" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--sage);font-weight:600">+ Add</button>
+        </div>
+        <div id="homeShieldList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <!-- Weekly stats -->
+      <div style="flex-shrink:0">
+        <p style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">This week</p>
+        <div class="stat-row">
+          <div class="stat-cell"><p class="sv" id="weekDrinks">3</p><p class="sl">Drinks<br>logged</p></div>
+          <div class="stat-cell"><p class="sv green" id="shieldUsed">2×</p><p class="sl">Shield<br>used</p></div>
+          <div class="stat-cell" style="background:var(--sage-pale);border-color:var(--sage-light)">
+            <p class="sv green" id="streakDays">4</p>
+            <p class="sl" style="color:var(--sage)">days logging<br>in a row 🔥</p>
+          </div>
+        </div>
+        <!-- Streak context line -->
+        <div style="margin-top:10px;background:var(--surface);border:0.5px solid var(--sage-light);border-radius:var(--border-radius-md);padding:10px 14px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px;flex-shrink:0">🔥</span>
+          <p style="font-size:12px;color:var(--sage);line-height:1.5"><strong>4-day streak.</strong> Consistent self-monitoring is the single most effective thing you can do in this program. Don't break the chain.</p>
+        </div>
+      </div>
+
+      <!-- 8-week program slider -->
+      <div style="flex-shrink:0">
+        <p style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Program — Week 3 of 8</p>
+        <!-- Week cards scroll track -->
+        <div id="weekSlider" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;-ms-overflow-style:none;cursor:grab">
+        </div>
+        <!-- Selected week detail -->
+        <div id="weekDetail" style="margin-top:12px;background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:14px 16px;flex-shrink:0;display:none">
+          <p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px" id="weekDetailLabel"></p>
+          <p style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px" id="weekDetailTitle"></p>
+          <p style="font-size:13px;color:var(--muted);line-height:1.5" id="weekDetailGoal"></p>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0">
+
+        <!-- Check-in card -->
+        <div onclick="navClick('log')" style="background:linear-gradient(135deg,#2D6A4F 0%,#40916C 100%);border-radius:var(--border-radius-lg);padding:16px;cursor:pointer;position:relative;overflow:hidden;min-height:110px;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="position:absolute;right:-10px;top:-10px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          </div>
+          <div>
+            <p style="font-size:14px;font-weight:700;color:white;line-height:1.2;margin-bottom:3px">Today's check-in</p>
+            <p style="font-size:11px;color:rgba(255,255,255,.7)">~2 min · Daily log</p>
+          </div>
+        </div>
+
+        <!-- Build shield card -->
+        <div onclick="goTo('s0')" style="background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 100%);border-radius:var(--border-radius-lg);padding:16px;cursor:pointer;position:relative;overflow:hidden;min-height:110px;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="position:absolute;right:-10px;top:-10px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10C7.5 19.5 4 16 4 11V6l8-3z"/>
+              <line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <p style="font-size:14px;font-weight:700;color:white;line-height:1.2;margin-bottom:3px">Build a shield</p>
+            <p style="font-size:11px;color:rgba(255,255,255,.7)">Module 3 · If–then plan</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S0: SHIELD INTRO
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="s0">
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+
+      <!-- Dark hero panel -->
+      <div style="background:linear-gradient(160deg,#1B4332 0%,#2D6A4F 60%,#40916C 100%);padding:32px 28px 28px;display:flex;flex-direction:column;gap:20px;flex-shrink:0;position:relative;overflow:hidden">
+        <!-- decorative rings -->
+        <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:1.5px solid rgba(255,255,255,.08)"></div>
+        <div style="position:absolute;right:-10px;top:-10px;width:110px;height:110px;border-radius:50%;border:1.5px solid rgba(255,255,255,.06)"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <button class="back-btn" onclick="goTo('home')" style="color:rgba(255,255,255,.7);font-size:13px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            Back
+          </button>
+          <span style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.5)">Module 3</span>
+        </div>
+
+        <!-- Shield icon -->
+        <div style="width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.15)">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10C7.5 19.5 4 16 4 11V6l8-3z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+        </div>
+
+        <div>
+          <p style="font-size:26px;font-weight:800;color:white;line-height:1.15;margin-bottom:8px">The Social Shield</p>
+          <p style="font-size:15px;color:rgba(255,255,255,.75);line-height:1.6">A library of real situations — and a plan for each one. Built for the moment before you need it.</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div style="flex:1;overflow-y:auto;padding:24px 24px 20px;display:flex;flex-direction:column;gap:20px">
+
+        <p style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">How it works</p>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--sage-pale);border:1.5px solid var(--sage-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <p style="font-size:14px;font-weight:800;color:var(--sage)">1</p>
+            </div>
+            <div style="padding-top:6px">
+              <p style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px">Pick your situation</p>
+              <p style="font-size:13px;color:var(--muted);line-height:1.55">Choose from a library of real social scenarios — house parties, pre-drinks, birthday nights out. The ones where saying no actually feels hard.</p>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--blue-pale);border:1.5px solid var(--blue-border);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <p style="font-size:14px;font-weight:800;color:var(--blue-mid)">2</p>
+            </div>
+            <div style="padding-top:6px">
+              <p style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px">Choose your response</p>
+              <p style="font-size:13px;color:var(--muted);line-height:1.55">Pick a specific action — not "I'll try to take it easy" but an actual word-for-word plan. Research shows specificity is what makes it stick.</p>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="width:36px;height:36px;border-radius:50%;background:#FFF7ED;border:1.5px solid #FED7AA;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <p style="font-size:14px;font-weight:800;color:#C2410C">3</p>
+            </div>
+            <div style="padding-top:6px">
+              <p style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px">Save it before you need it</p>
+              <p style="font-size:13px;color:var(--muted);line-height:1.55">Your plan gets saved to your shield library and can be pinned to your lock screen. The goal is for it to fire automatically — before doubt gets a word in.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Callout -->
+        <div style="background:var(--sage-pale);border:0.5px solid var(--sage-light);border-radius:var(--border-radius-lg);padding:14px 16px">
+          <p style="font-size:13px;color:var(--sage);line-height:1.55;font-weight:500">💡 A review of 94 studies found if–then plans had a strong positive effect on goal achievement — especially when the pressure to give in is high. <em>(Gollwitzer & Sheeran, 2006)</em></p>
+        </div>
+
+        <button class="primary-btn" onclick="goTo('s1')" style="margin-top:auto">
+          Browse situations
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S1: SCENARIO SELECTION
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="s1">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goTo('s0')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back
+      </button>
+      <div class="format-toggle">
+        <button class="fmt-btn active" onclick="setFmt(this)">Text</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Audio</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Video</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="q-header">
+      <h2>The "if" library</h2>
+      <p>Where do you feel the most pressure to drink? Choose a situation to build your plan around.</p>
+    </div>
+    <div style="padding:0 20px 14px;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px;background:var(--surface2);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:10px 14px">
+        <i class="ti ti-search" aria-hidden="true" style="font-size:16px;color:var(--muted)"></i>
+        <input type="text" placeholder="Search situations…" id="searchInput" oninput="filterScenarios()" style="border:none;background:none;font-size:14px;color:var(--ink);flex:1;outline:none"/>
+      </div>
+    </div>
+    <div id="scenariosList" style="flex:1;overflow-y:auto;padding:12px 20px;display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S2: ACTION BUILDER
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="s2">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goTo('s1')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <div class="format-toggle">
+        <button class="fmt-btn active" onclick="setFmt(this)">Text</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Audio</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Video</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="dot done"></div><div class="dot active"></div><div class="dot"></div></div>
+    <div class="q-header"><h2>Build your action</h2><p>Create a specific if–then plan. The more concrete, the better it works.</p></div>
+
+    <!-- situation tag -->
+    <div id="s2Tag" style="margin:0 20px 14px;background:var(--sage-pale);border-left:3px solid var(--sage-light);padding:8px 12px;font-size:13px;color:var(--sage);font-weight:600;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;flex-shrink:0"></div>
+
+    <!-- custom situation input -->
+    <div id="s2IfCustom" style="display:none;padding:0 20px 12px;flex-shrink:0">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600">Describe your situation</p>
+      <textarea id="customIfInput" placeholder="e.g. When I'm at a work event and my boss keeps offering drinks…" style="width:100%;border:0.5px solid var(--border);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;color:var(--ink);background:var(--surface);resize:none;height:72px;outline:none;font-family:var(--font-sans);line-height:1.5" oninput="checkCustomIfReady()"></textarea>
+    </div>
+
+    <!-- chat-style if/then -->
+    <div style="padding:0 20px 8px;display:flex;flex-direction:column;gap:16px;flex:1;overflow-y:auto">
+
+      <!-- IF — left-aligned received bubble -->
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;flex-shrink:0">
+        <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--blue-pale);color:var(--blue-mid);border:0.5px solid var(--blue-border);text-transform:uppercase;letter-spacing:.07em;margin-left:4px">If</span>
+        <div style="max-width:85%;background:var(--blue-pale);border:0.5px solid var(--blue-border);border-radius:4px 18px 18px 18px;padding:12px 16px">
+          <p id="triggerText" style="font-size:14px;color:var(--blue-dark);line-height:1.6;white-space:pre-wrap;word-break:break-word"></p>
+        </div>
+      </div>
+
+      <!-- THEN — right-aligned sent bubble -->
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+        <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light);text-transform:uppercase;letter-spacing:.07em;margin-right:4px">Then</span>
+        <div id="responseBubble" onclick="openTray()" style="max-width:85%;background:var(--surface);border:0.5px solid var(--border);border-radius:18px 4px 18px 18px;padding:12px 16px;cursor:pointer;transition:all .15s;min-width:160px">
+          <div id="tapHint" style="display:flex;align-items:center;gap:6px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M9 11V6a2 2 0 114 0v5"/><path d="M13 11V9a2 2 0 114 0v2"/><path d="M17 11v-1a2 2 0 114 0v4a7 7 0 01-7 7H9a7 7 0 01-7-7v-1a2 2 0 114 0"/></svg>
+            <span style="font-size:13px;color:var(--muted)">Tap to choose a response</span>
+          </div>
+          <p id="responseText" style="display:none;font-size:14px;color:var(--sage);line-height:1.6;font-weight:500;white-space:pre-wrap;word-break:break-word"></p>
+        </div>
+      </div>
+
+    </div>
+    <div class="btn-area"><button class="primary-btn" id="s2Btn" disabled>Save my shield
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       S3: SHIELD CONFIRMED
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="s3">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goTo('s2')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Edit plan</button>
+      <div class="format-toggle">
+        <button class="fmt-btn active" onclick="setFmt(this)">Text</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Audio</button>
+        <button class="fmt-btn" onclick="setFmt(this)">Video</button>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="dot done"></div><div class="dot done"></div><div class="dot active"></div></div>
+    <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:20px;gap:16px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:8px;flex-shrink:0">
+        <div class="shield-icon-wrap"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+        <p style="font-size:20px;font-weight:600;color:var(--ink)">Shield saved</p>
+        <p style="font-size:13px;color:var(--muted);text-align:center;max-width:240px">This plan is added to your library and will be waiting for you tonight.</p>
+      </div>
+      <div class="plan-card" style="width:100%">
+        <div class="plan-row"><span class="plan-badge if-b">If</span><p id="s3Trigger" style="font-size:14px;color:var(--ink);line-height:1.5"></p></div>
+        <div class="plan-row"><span class="plan-badge then-b">Then</span><p id="s3Response" style="font-size:14px;color:var(--ink);line-height:1.5"></p></div>
+      </div>
+      <button class="primary-btn" id="pinBtn" style="width:100%" onclick="pinIt()"><i class="ti ti-device-mobile" aria-hidden="true"></i> Pin to lock screen</button>
+      <div id="pinnedBanner" style="display:none;width:100%;background:var(--sage-pale);border:0.5px solid var(--sage-light);border-radius:var(--border-radius-md);padding:10px 14px;align-items:center;gap:10px;flex-shrink:0">
+        <i class="ti ti-check" aria-hidden="true" style="color:var(--sage);font-size:16px"></i>
+        <p style="font-size:12px;color:var(--sage);font-weight:500">Pinned to lock screen — you're ready</p>
+      </div>
+      <div class="checkin-note" style="width:100%">
+        <i class="ti ti-bell" aria-hidden="true" style="color:var(--muted);font-size:16px;flex-shrink:0;margin-top:1px"></i>
+        <p>We'll send a morning check-in to see how your plan held up. Look out for it in Quick-Log tomorrow.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL0: QUICK-LOG HOME
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql0">
+    <div class="status-bar">
+      <span class="module-label" style="display:flex;align-items:center;gap:8px">
+        <span class="module-badge wk2">Module 2</span>
+        <span>Quick-Log</span>
+      </span>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px">
+      <div style="flex-shrink:0">
+        <p style="font-size:20px;font-weight:600;color:var(--ink);margin-bottom:4px" id="qlGreeting">Evening check-in.</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6">Self-monitoring is the most effective tool in this program. A few honest questions — no judgement.</p>
+      </div>
+
+      <!-- Motivation reminder -->
+      <div style="background:var(--sage-pale);border:0.5px solid var(--sage-light);border-radius:var(--border-radius-md);padding:12px 14px;display:flex;align-items:flex-start;gap:10px;flex-shrink:0">
+        <i class="ti ti-quote" aria-hidden="true" style="color:var(--sage);font-size:16px;flex-shrink:0;margin-top:1px"></i>
+        <p style="font-size:13px;color:var(--sage);line-height:1.45;font-style:italic" id="motReminderText">"I want to feel sharper at lectures and actually remember my weekends."</p>
+      </div>
+
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;flex-shrink:0" onclick="startLog()">
+        <i class="ti ti-pencil" aria-hidden="true" style="font-size:22px;color:var(--sage)"></i>
+        <div style="flex:1"><p style="font-size:14px;font-weight:600;color:var(--ink)">Start today's entry</p><p style="font-size:12px;color:var(--muted)">5 short questions · takes ~2 min</p></div>
+        <i class="ti ti-chevron-right" aria-hidden="true" style="color:var(--muted);font-size:16px"></i>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--border-radius-lg);padding:14px 16px;border:0.5px solid var(--border);flex-shrink:0">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em">This week</p>
+        <div class="stat-row">
+          <div class="stat-cell"><p class="sv" id="qlWeekDrinks">3</p><p class="sl">Drinks<br>logged</p></div>
+          <div class="stat-cell"><p class="sv green" id="qlShieldUsed">2×</p><p class="sl">Shield<br>used</p></div>
+          <div class="stat-cell"><p class="sv" id="qlEntries">4</p><p class="sl">Entries<br>this wk</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL1: MOOD
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql1">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goTo('ql0')"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="step-counter">1 of 5</span>
+    </div>
+    <div class="q-header"><h2>How are you feeling?</h2><p>Select everything that fits — this is your honest record, not a test.</p></div>
+    <div class="emotion-grid" id="emotionGrid"></div>
+    <div class="btn-area"><button class="primary-btn" id="ql1Btn" disabled onclick="goToQl(2)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL2: DID YOU DRINK
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql2">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goToQl(1)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="step-counter">2 of 5</span>
+    </div>
+    <div class="q-header"><h2>Did you drink last night?</h2><p>Accurate self-recording is the whole point — be honest with yourself.</p></div>
+    <div class="yn-row">
+      <button class="yn-btn" id="drankYes" onclick="setDrank(true)"><i class="ti ti-check" aria-hidden="true"></i> Yes</button>
+      <button class="yn-btn" id="drankNo" onclick="setDrank(false)"><i class="ti ti-x" aria-hidden="true"></i> No</button>
+    </div>
+    <div id="drankDetails" style="display:none;padding:0 20px 16px;flex-direction:column;gap:10px;flex-shrink:0">
+      <p style="font-size:13px;color:var(--muted)">About how many drinks?</p>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px" id="drinkCount"></div>
+    </div>
+    <div class="btn-area" style="margin-top:auto"><button class="primary-btn" id="ql2Btn" disabled onclick="goToQl(3)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL3: SHIELD USE
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql3">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goToQl(2)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="step-counter">3 of 5</span>
+    </div>
+    <div class="q-header"><h2>Did you use your if–then plan?</h2><p>Did any of the social situations you planned for come up?</p></div>
+    <div class="yn-row">
+      <button class="yn-btn" id="shieldYes" onclick="setShield('yes')"><i class="ti ti-shield-check" aria-hidden="true"></i> Yes</button>
+      <button class="yn-btn" id="shieldNo" onclick="setShield('no')"><i class="ti ti-shield-off" aria-hidden="true"></i> No</button>
+    </div>
+    <div id="shieldWorkedWrap" style="display:none;padding:0 20px;flex-shrink:0">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">How well did your plan hold up?</p>
+      <div class="yn-row" style="padding:0">
+        <button class="yn-btn" id="swYes" onclick="setShieldWorked(true)"><i class="ti ti-thumb-up" aria-hidden="true"></i> It helped</button>
+        <button class="yn-btn" id="swNo" onclick="setShieldWorked(false)"><i class="ti ti-thumb-down" aria-hidden="true"></i> Not really</button>
+      </div>
+    </div>
+    <div class="btn-area" style="margin-top:auto"><button class="primary-btn" id="ql3Btn" disabled onclick="goToQl(4)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL4: URGE INTENSITY
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql4">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goToQl(3)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="step-counter">4 of 5</span>
+    </div>
+    <div class="q-header"><h2>How strong was the urge?</h2><p>Rate the pull to drink, even if you didn't act on it. Tracking this builds self-awareness over time.</p></div>
+    <div class="intensity-wrap">
+      <div class="intensity-track"><span>Barely there</span><span>Overwhelming</span></div>
+      <div class="intensity-bar" id="intBar"></div>
+      <p class="intensity-label" id="intLabel">Tap to rate</p>
+    </div>
+    <div style="padding:0 20px 16px;flex-shrink:0">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">What triggered the urge most?</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="triggerChips"></div>
+    </div>
+    <div class="btn-area" style="margin-top:auto"><button class="primary-btn" id="ql4Btn" disabled onclick="goToQl(5)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL5: FREE JOURNAL
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql5">
+    <div class="status-bar">
+      <button class="back-btn" onclick="goToQl(4)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <span class="step-counter">5 of 5</span>
+    </div>
+    <div class="q-header"><h2>Anything else on your mind?</h2><p>Optional — write as much or as little as feels right.</p></div>
+    <div class="journal-wrap">
+      <div class="journal-prompt" id="journalPromptText"></div>
+      <textarea id="journalText" placeholder="Start writing…" oninput="updateChar()"></textarea>
+      <p class="char-count"><span id="charCount">0</span> characters</p>
+    </div>
+    <div class="btn-area"><button class="primary-btn" onclick="submitLog()">Save entry <i class="ti ti-check" aria-hidden="true"></i></button></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       QL6: ENTRY COMPLETE
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="ql6">
+    <div class="status-bar"><span class="module-label">Entry saved</span></div>
+    <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:20px;gap:16px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px;flex-shrink:0;text-align:center">
+        <div class="complete-icon"><i class="ti ti-heart" aria-hidden="true"></i></div>
+        <p style="font-size:20px;font-weight:600;color:var(--ink)">Logged. Nice work.</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;max-width:260px">Every check-in sharpens your self-awareness — that's the real mechanism of change here.</p>
+      </div>
+      <div class="summary-card" style="width:100%">
+        <div class="summary-row"><span class="sr-label">Mood</span><span class="sr-val" id="sumMood">—</span></div>
+        <div class="summary-row"><span class="sr-label">Drank</span><span class="sr-val" id="sumDrank">—</span></div>
+        <div class="summary-row"><span class="sr-label">If–then plan</span><span class="sr-val" id="sumShield">—</span></div>
+        <div class="summary-row"><span class="sr-label">Urge intensity</span><span class="sr-val" id="sumUrge">—</span></div>
+      </div>
+      <button class="primary-btn" style="width:100%" onclick="goTo('home')">Back to home</button>
+      <button style="width:100%;padding:14px;border-radius:var(--border-radius-lg);background:none;border:0.5px solid var(--border2);font-size:14px;color:var(--muted);cursor:pointer;flex-shrink:0" onclick="goTo('s1')">Build a Social Shield</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOOLKIT — LIST
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="toolkit">
+    <div class="status-bar">
+      <span class="module-label">Toolkit</span>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+      <div style="flex-shrink:0">
+        <p style="font-size:18px;font-weight:600;color:var(--ink);margin-bottom:4px">Your evidence library</p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.5">Available from day one — learn the science behind your program at your own pace.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        <div class="toolkit-card" onclick="openArticle('selfmon')">
+          <div class="toolkit-icon" style="background:#FFF1F2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 12 6 12 8 5 11 19 14 9 16 12 22 12"/>
+            </svg>
+          </div>
+          <div class="toolkit-text">
+            <h3>Self-Monitoring</h3>
+            <p>The single most effective technique in alcohol interventions — and the backbone of this program.</p>
+            <span class="toolkit-tag" style="background:#FFF1F2;color:#BE123C;border:0.5px solid #FECDD3">Core technique · 4 min</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <div class="toolkit-card" onclick="openArticle('ifthen')">
+          <div class="toolkit-icon" style="background:#F5F3FF">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="3" x2="12" y2="9"/><path d="M12 9 C12 9 7 12 7 17"/><path d="M12 9 C12 9 17 12 17 17"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><circle cx="12" cy="3" r="1.5" fill="#6D28D9"/>
+            </svg>
+          </div>
+          <div class="toolkit-text">
+            <h3>If–Then Planning</h3>
+            <p>Why a specific written plan outperforms willpower every time — and the psychology behind the Shield.</p>
+            <span class="toolkit-tag" style="background:#F5F3FF;color:#6D28D9;border:0.5px solid #DDD6FE">Module 3 · 5 min</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <div class="toolkit-card" onclick="openArticle('norms')">
+          <div class="toolkit-icon" style="background:var(--sage-pale)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="16" rx="1"/><polyline points="4 8 10 11 17 6" stroke-width="1.5"/><polyline points="14 11 18 8" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="toolkit-text">
+            <h3>Normative Feedback</h3>
+            <p>Most people dramatically overestimate how much their peers drink. Here's what the data actually shows.</p>
+            <span class="toolkit-tag" style="background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light)">Social norms · 4 min</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <div class="toolkit-card" onclick="openArticle('goalsetting')">
+          <div class="toolkit-icon" style="background:#EFF6FF">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="#1D4ED8"/>
+            </svg>
+          </div>
+          <div class="toolkit-text">
+            <h3>Goal Setting</h3>
+            <p>Why your "I want to drink less because…" answer matters more than you think — and how to make a goal stick.</p>
+            <span class="toolkit-tag" style="background:#EFF6FF;color:#1D4ED8;border:0.5px solid #BFDBFE">Module 1 · 4 min</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+        <div class="toolkit-card" onclick="openArticle('appdesign')">
+          <div class="toolkit-icon" style="background:#FFF7ED">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6"/><path d="M10 3v5l-4 9a1 1 0 001 1h10a1 1 0 001-1l-4-9V3"/><line x1="8" y1="13" x2="16" y2="13"/>
+            </svg>
+          </div>
+          <div class="toolkit-text">
+            <h3>How This App Was Built</h3>
+            <p>The evidence-based development process behind Pour Judgement — and what makes it different from most alcohol apps.</p>
+            <span class="toolkit-tag" style="background:#FFF7ED;color:#C2410C;border:0.5px solid #FED7AA">Design · 5 min</span>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;align-self:center"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOOLKIT — ARTICLE READER
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="toolkit-article">
+    <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;min-height:0" id="articleBody"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PROFILE
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="profile">
+    <div class="status-bar">
+      <span class="module-label">Profile</span>
+    </div>
+
+    <!-- Tab bar -->
+    <div style="display:flex;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0;padding:0 20px">
+      <button id="tab-overview" onclick="switchProfileTab('overview')" style="flex:1;padding:11px 0;background:none;border:none;border-bottom:2px solid var(--sage);font-size:13px;font-weight:600;color:var(--sage);cursor:pointer">Overview</button>
+      <button id="tab-logs" onclick="switchProfileTab('logs')" style="flex:1;padding:11px 0;background:none;border:none;border-bottom:2px solid transparent;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer">Check-in Logs</button>
+    </div>
+
+    <!-- ── OVERVIEW TAB ── -->
+    <div id="profile-overview" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px">
+
+      <!-- Avatar + name -->
+      <div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--sage-pale);border:2px solid var(--sage-light);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+        </div>
+        <div>
+          <p style="font-size:20px;font-weight:700;color:var(--ink)">Alex</p>
+          <p style="font-size:13px;color:var(--muted)">Started 3 weeks ago · Week 3 of 8</p>
+        </div>
+      </div>
+
+      <!-- AUDIT result card -->
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden;flex-shrink:0">
+        <div style="padding:12px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">AUDIT Assessment</p>
+          <span style="font-size:10px;color:var(--muted)">Week 1 baseline</span>
+        </div>
+        <div style="padding:16px;display:flex;align-items:center;gap:16px">
+          <div style="width:56px;height:56px;border-radius:50%;background:var(--amber-pale);border:2px solid var(--amber-border);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0">
+            <p style="font-size:20px;font-weight:800;color:var(--amber-mid);line-height:1">14</p>
+            <p style="font-size:9px;color:var(--amber-mid);font-weight:600">/40</p>
+          </div>
+          <div style="flex:1">
+            <p style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px">Hazardous drinking</p>
+            <p style="font-size:12px;color:var(--muted);line-height:1.5">Score of 8–15 indicates risky patterns. Your program is calibrated to this level. Reassessment at Week 8.</p>
+          </div>
+        </div>
+        <div style="padding:0 16px 14px">
+          <div style="height:6px;border-radius:3px;background:var(--surface2);border:0.5px solid var(--border);overflow:hidden">
+            <div style="width:35%;height:100%;border-radius:3px;background:linear-gradient(90deg,#52B788,#D97706)"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:5px">
+            <span style="font-size:10px;color:var(--muted)">Low risk (0)</span>
+            <span style="font-size:10px;color:var(--amber-mid);font-weight:600">You are here</span>
+            <span style="font-size:10px;color:var(--muted)">Dependent (40)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drinks timeline -->
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden;flex-shrink:0">
+        <div style="padding:12px 16px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Drinks per day</p>
+          <div style="display:flex;gap:4px" id="chartWeekTabs"></div>
+        </div>
+        <div style="padding:14px 16px 10px">
+          <div style="display:flex;align-items:flex-end;gap:5px;height:80px" id="profileChart"></div>
+          <div style="display:flex;gap:5px;margin-top:6px" id="profileChartLabels"></div>
+        </div>
+        <div style="padding:0 16px 14px;display:flex;align-items:center;gap:10px">
+          <div style="flex:1;background:var(--surface2);border-radius:var(--border-radius-md);padding:10px 12px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <p style="font-size:12px;color:var(--muted)">Total this week</p>
+            <p style="font-size:18px;font-weight:700;color:var(--sage)" id="profileCurrentDrinks">3</p>
+          </div>
+          <div style="flex:1;background:var(--surface2);border-radius:var(--border-radius-md);padding:10px 12px;border:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <p style="font-size:12px;color:var(--muted)">Peak day</p>
+            <p style="font-size:18px;font-weight:700;color:var(--ink)" id="profilePeakDay">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shield library -->
+      <div style="flex-shrink:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">My Shields</p>
+          <button onclick="goTo('s0')" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--sage);font-weight:600">+ New</button>
+        </div>
+        <div id="profileShieldList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <!-- Program progress -->
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:14px 16px;flex-shrink:0">
+        <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Program</p>
+        <div style="display:flex;gap:5px">
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--sage)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--sage)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--sage-light)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--border)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--border)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--border)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--border)"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--border)"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">
+          <span style="font-size:11px;color:var(--sage);font-weight:600">Week 3 of 8</span>
+          <span style="font-size:11px;color:var(--muted)">5 weeks to go</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── LOGS TAB ── -->
+    <div id="profile-logs" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+
+      <!-- Summary comparison row -->
+      <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden;flex-shrink:0">
+        <div style="padding:10px 14px;border-bottom:0.5px solid var(--border)">
+          <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">3-week snapshot</p>
+        </div>
+        <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+          <!-- trend rows -->
+          <div style="display:flex;align-items:center;gap:10px">
+            <p style="font-size:12px;color:var(--muted);width:72px;flex-shrink:0">Drinks</p>
+            <div style="flex:1;display:flex;gap:4px;align-items:center">
+              <div style="flex:14;height:8px;border-radius:4px;background:#D97706"></div>
+              <span style="font-size:11px;color:var(--muted);flex-shrink:0">14</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <p style="font-size:12px;color:var(--muted);width:72px;flex-shrink:0"></p>
+            <div style="flex:1;display:flex;gap:4px;align-items:center">
+              <div style="flex:9;height:8px;border-radius:4px;background:#52B788"></div>
+              <div style="flex:5;height:8px;border-radius:4px;background:transparent"></div>
+              <span style="font-size:11px;color:var(--muted);flex-shrink:0">9</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <p style="font-size:12px;color:var(--muted);width:72px;flex-shrink:0"></p>
+            <div style="flex:1;display:flex;gap:4px;align-items:center">
+              <div style="flex:3;height:8px;border-radius:4px;background:#2D6A4F"></div>
+              <div style="flex:11;height:8px;border-radius:4px;background:transparent"></div>
+              <span style="font-size:11px;color:var(--sage);font-weight:600;flex-shrink:0">3 ↓</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding-top:2px">
+            <p style="font-size:11px;color:var(--muted);width:72px;flex-shrink:0"></p>
+            <div style="flex:1;display:flex;gap:0">
+              <span style="font-size:10px;color:var(--muted)">Wk 1</span>
+              <span style="flex:1"></span>
+              <span style="font-size:10px;color:var(--muted)">Wk 2</span>
+              <span style="flex:1"></span>
+              <span style="font-size:10px;color:var(--sage);font-weight:600">Wk 3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log entries -->
+      <div id="logEntriesList" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    </div>
+  </div>
+  <div class="tray-overlay" id="trayOverlay" onclick="closeTrayOnBg(event)">
+    <div class="tray">
+      <div class="tray-handle"></div>
+      <h3 style="font-size:16px;font-weight:600;color:var(--ink);margin-bottom:4px">Choose your "then"</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Pick the response that feels most natural and realistic for you.</p>
+      <div id="strategyList"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BOTTOM NAV
+  ════════════════════════════════════════════ -->
+  <div class="bottom-nav">
+
+    <!-- Home: simple house silhouette -->
+    <div class="nav-item active" id="nav-home" onclick="navClick('home')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1v-9.5z"/>
+        <path d="M9 21V12h6v9"/>
+      </svg>
+      <span>Home</span>
+    </div>
+
+    <!-- Shield: clean pentagon shield -->
+    <div class="nav-item" id="nav-shield" onclick="navClick('shield')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l8 3v5c0 5-3.5 8.5-8 10C7.5 19.5 4 16 4 11V6l8-3z"/>
+      </svg>
+      <span>Shield</span>
+    </div>
+
+    <!-- Quick-Log: floating action button with plus -->
+    <div class="nav-center">
+      <button class="nav-log-btn" onclick="navClick('log')" aria-label="Open Quick-Log">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+      <span style="font-size:10px;color:var(--muted)">Quick-Log</span>
+    </div>
+
+    <!-- Toolkit: open book / two stacked pages -->
+    <div class="nav-item" id="nav-toolkit" onclick="navClick('toolkit')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19V6a2 2 0 012-2h12a2 2 0 012 2v13"/>
+        <path d="M4 19a2 2 0 002 2h12a2 2 0 002-2"/>
+        <line x1="9" y1="8" x2="15" y2="8"/>
+        <line x1="9" y1="12" x2="13" y2="12"/>
+      </svg>
+      <span>Toolkit</span>
+    </div>
+
+    <!-- Profile: minimal head + shoulders -->
+    <div class="nav-item" id="nav-profile" onclick="navClick('profile')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+      <span>Profile</span>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const scenarios=[
+  {emoji:"🎉",title:"The house party",desc:"Drinks constantly being passed around",trigger:"A friend hands me a full cup at a house party",tag:"House party"},
+  {emoji:"📚",title:"Post-exam celebration",desc:"Relief drinking after a tough week",trigger:"Everyone orders shots to celebrate finishing exams",tag:"Post-exam"},
+  {emoji:"💼",title:"After-work drinks",desc:"Office culture pressure with colleagues",trigger:"Colleagues keep buying rounds and expect me to keep up",tag:"After-work"},
+  {emoji:"🍻",title:"Pre-drinks at a friend's",desc:"Rapid drinking before heading out",trigger:"Pre-drinks are moving fast and cups are refilled automatically",tag:"Pre-drinks"},
+  {emoji:"🎂",title:"Birthday night out",desc:"Group expectations on special occasions",trigger:"It's someone's birthday and refusing feels disrespectful",tag:"Birthday"},
+  {emoji:"🏟️",title:"Sports event",desc:"Rounds and group drinking rituals",trigger:"Everyone in the group has a drink and I'm the only one without",tag:"Sports event"},
+  {emoji:"🤝",title:"Networking event",desc:"Professional pressure to socialise with alcohol",trigger:"Drinks are offered on arrival and declining feels awkward",tag:"Networking"},
+  {emoji:"🎓",title:"Fresher / social event",desc:"New environment, wanting to fit in",trigger:"Everyone around me is drinking to ease the awkwardness",tag:"Social event"},
+];
+const strategies=[
+  {icon:"ti-cup",text:"I will fill the cup with water or soda instead and keep it in my hand all night"},
+  {icon:"ti-clock",text:"I will say I have an early start tomorrow and switch to soft drinks after one"},
+  {icon:"ti-steering-wheel",text:"I will say I'm the designated driver tonight"},
+  {icon:"ti-message",text:"I will text a trusted friend my plan before I arrive so they can back me up"},
+  {icon:"ti-run",text:"I will step outside for air and reset whenever the pressure starts building"},
+  {icon:"ti-replace",text:"I will hold a non-alcoholic drink all night to avoid being offered more"},
+  {icon:"ti-mood-smile",text:"I will remind myself of my reason — sharper mornings — when I feel pulled"},
+];
+const emotions=[
+  {icon:"ti-mood-smile",label:"Proud",sub:"Of how I handled it"},
+  {icon:"ti-mood-sad",label:"Disappointed",sub:"In myself"},
+  {icon:"ti-bolt",label:"Anxious",sub:"Unsettled or on edge"},
+  {icon:"ti-flame",label:"Frustrated",sub:"With the situation"},
+  {icon:"ti-plant",label:"Calm",sub:"Settled and grounded"},
+  {icon:"ti-heart",label:"Grateful",sub:"For the progress"},
+  {icon:"ti-cloud",label:"Low",sub:"Down or withdrawn"},
+  {icon:"ti-confetti",label:"Relieved",sub:"Glad it's over"},
+];
+const triggerTags=["Social pressure","Boredom","Stress","FOMO","Habit","Emotions","Peer offers","Celebration","Anxiety","Tiredness"];
+const urgeLabels=["","Barely there","Mild","Noticeable","Strong","Very strong","Intense","Really pulling","Hard to resist","Overwhelming","All-consuming"];
+
+let selScenario=null,selStrategy=null;
+let logState={emotions:[],drank:null,drinks:null,shield:null,shieldWorked:null,intensity:0,triggers:[],journal:''};
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const navMap={
+    home:'home',
+    s0:'shield',s1:'shield',s2:'shield',s3:'shield',
+    ql0:'log',ql1:'log',ql2:'log',ql3:'log',ql4:'log',ql5:'log',ql6:'log',
+    toolkit:'toolkit','toolkit-article':'toolkit',
+    profile:'profile'
+  };
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const key=navMap[id];
+  if(key){const el=document.getElementById('nav-'+key);if(el)el.classList.add('active');}
+}
+function goToQl(n){goTo('ql'+n);}
+
+// ── SHIELD LIBRARY ────────────────────────────────────────────────────
+let savedShields = [];
+
+function deleteShield(i) {
+  savedShields.splice(i, 1);
+  renderShieldList('homeShieldList');
+  renderShieldList('profileShieldList');
+}
+
+function renderShieldList(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (savedShields.length === 0) {
+    el.innerHTML = `<div style="background:var(--surface2);border:0.5px dashed var(--border2);border-radius:var(--border-radius-lg);padding:16px;text-align:center">
+      <p style="font-size:13px;color:var(--muted)">No shields yet — build your first one.</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = savedShields.map((sh, i) => `
+    <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);overflow:hidden">
+      <div style="padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--border)">
+        <span style="font-size:18px">${sh.emoji}</span>
+        <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex:1">${sh.tag}</p>
+        <span style="font-size:10px;color:var(--muted);margin-right:8px">${sh.date}</span>
+        <button onclick="deleteShield(${i})" style="width:28px;height:28px;border-radius:50%;background:none;border:0.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0" title="Delete shield">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="padding:10px 14px 4px">
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px">
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--blue-pale);color:var(--blue-mid);border:0.5px solid var(--blue-border);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0;margin-top:2px">If</span>
+          <p style="font-size:13px;color:var(--ink);line-height:1.45">${sh.trigger}</p>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px">
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--sage-pale);color:var(--sage);border:0.5px solid var(--sage-light);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0;margin-top:2px">Then</span>
+          <p style="font-size:13px;color:var(--ink);line-height:1.45">${sh.response}</p>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderScenarios(list){
+  const el=document.getElementById('scenariosList');el.innerHTML='';
+  list.forEach((s,i)=>{
+    const c=document.createElement('div');c.className='scenario-card';
+    c.innerHTML=`<div class="scenario-icon">${s.emoji}</div><div class="scenario-text" style="flex:1"><h3>${s.title}</h3><p>${s.desc}</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>`;
+    c.onclick=()=>selectScenario(i);el.appendChild(c);
+  });
+  // Custom situation card at the bottom
+  const custom = document.createElement('div');
+  custom.className = 'scenario-card';
+  custom.style.cssText = 'border-style:dashed;border-color:var(--border2)';
+  custom.innerHTML = `<div class="scenario-icon" style="background:var(--surface2);font-size:18px">✏️</div><div class="scenario-text" style="flex:1"><h3>Create your own</h3><p>Describe a situation unique to you</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>`;
+  custom.onclick = () => selectCustomScenario();
+  el.appendChild(custom);
+}
+function filterScenarios(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  renderScenarios(scenarios.filter(s=>s.title.toLowerCase().includes(q)||s.desc.toLowerCase().includes(q)));
+}
+function selectScenario(i){
+  selScenario=scenarios[i];selStrategy=null;
+  document.getElementById('s2Tag').textContent='Situation: '+selScenario.tag;
+  document.getElementById('triggerText').textContent=selScenario.trigger;
+  document.getElementById('s2IfCustom').style.display='none';
+  document.getElementById('tapHint').style.display='flex';
+  document.getElementById('responseText').style.display='none';
+  const rb=document.getElementById('responseBubble');
+  rb.style.background='var(--surface)';rb.style.borderColor='var(--border)';
+  document.getElementById('s2Btn').disabled=true;
+  renderStrategies();goTo('s2');
+}
+function selectCustomScenario(){
+  selScenario = {trigger:'', tag:'Custom', emoji:'✏️', custom:true};
+  selStrategy = null;
+  document.getElementById('s2Tag').textContent='Custom situation';
+  document.getElementById('triggerText').textContent='';
+  document.getElementById('s2IfCustom').style.display='block';
+  document.getElementById('tapHint').style.display='flex';
+  document.getElementById('responseText').style.display='none';
+  const rb=document.getElementById('responseBubble');
+  rb.style.background='var(--surface)';rb.style.borderColor='var(--border)';
+  document.getElementById('s2Btn').disabled=true;
+  renderStrategies();goTo('s2');
+}
+function renderStrategies(){
+  const el=document.getElementById('strategyList');el.innerHTML='';
+  // Custom "write your own" option at top
+  const customDiv = document.createElement('div');
+  customDiv.style.cssText='margin-bottom:14px';
+  customDiv.innerHTML=`
+    <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Write your own</p>
+    <div style="display:flex;gap:8px">
+      <input id="customResponseInput" type="text" placeholder="e.g. I'll order a sparkling water straight away…" style="flex:1;border:0.5px solid var(--border);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;color:var(--ink);background:var(--surface);outline:none;font-family:var(--font-sans)"/>
+      <button onclick="chooseCustomResponse()" style="padding:10px 14px;border-radius:var(--border-radius-md);background:var(--sage);border:none;color:white;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Use this</button>
+    </div>`;
+  el.appendChild(customDiv);
+
+  const divider = document.createElement('p');
+  divider.style.cssText='font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px';
+  divider.textContent='Or choose a suggestion';
+  el.appendChild(divider);
+
+  strategies.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='strategy-item';
+    d.innerHTML=`<i class="ti ${s.icon}" aria-hidden="true"></i><p>${s.text}</p>`;
+    d.onclick=()=>chooseStrategy(i);el.appendChild(d);
+  });
+}
+function chooseCustomResponse(){
+  const val = document.getElementById('customResponseInput').value.trim();
+  if(!val) return;
+  selStrategy = {text: val, icon:'ti-pencil', custom:true};
+  applyChosenStrategy(val);
+}
+function chooseStrategy(i){
+  selStrategy=strategies[i];
+  applyChosenStrategy(selStrategy.text);
+}
+function applyChosenStrategy(text){
+  document.getElementById('tapHint').style.display='none';
+  const rt = document.getElementById('responseText');
+  rt.style.display='block';
+  rt.textContent=text;
+  const rb = document.getElementById('responseBubble');
+  rb.style.background='var(--sage-pale)';
+  rb.style.borderColor='var(--sage-light)';
+  document.getElementById('s2Btn').disabled=false;
+  closeTray();
+}
+document.getElementById('s2Btn').onclick=function(){
+  // For custom situation, read the textarea
+  if(selScenario && selScenario.custom){
+    const customIf = document.getElementById('customIfInput') ? document.getElementById('customIfInput').value.trim() : '';
+    selScenario.trigger = customIf || 'My custom situation';
+  }
+  const trigger = selScenario ? selScenario.trigger : '';
+  const response = selStrategy ? selStrategy.text : '';
+  document.getElementById('s3Trigger').textContent = trigger;
+  document.getElementById('s3Response').textContent = response;
+  document.getElementById('pinBtn').style.display='flex';
+  document.getElementById('pinnedBanner').style.display='none';
+  // Save to shield library
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  savedShields.unshift({
+    trigger, response,
+    emoji: selScenario ? selScenario.emoji || '🛡️' : '🛡️',
+    tag: selScenario ? selScenario.tag || 'Custom' : 'Custom',
+    date: dateStr
+  });
+  renderShieldList('homeShieldList');
+  renderShieldList('profileShieldList');
+  // update shield used counter on home
+  const s=parseInt(document.getElementById('shieldUsed').textContent)||0;
+  document.getElementById('shieldUsed').textContent=(s+1)+'×';
+  if(document.getElementById('qlShieldUsed')) document.getElementById('qlShieldUsed').textContent=(s+1)+'×';
+  goTo('s3');
+};
+function checkCustomIfReady(){
+  const val = document.getElementById('customIfInput').value.trim();
+  // Only enable save if both if and then are filled for custom
+  if(selScenario && selScenario.custom && selStrategy){
+    document.getElementById('s2Btn').disabled = val.length === 0;
+  }
+}
+
+function openTray(){document.getElementById('trayOverlay').classList.add('open')}
+function closeTray(){document.getElementById('trayOverlay').classList.remove('open')}
+function closeTrayOnBg(e){if(e.target===document.getElementById('trayOverlay'))closeTray()}
+function setFmt(btn){btn.closest('.format-toggle').querySelectorAll('.fmt-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function pinIt(){document.getElementById('pinBtn').style.display='none';document.getElementById('pinnedBanner').style.display='flex';}
+
+function navClick(key){
+  if(key==='log'){goTo('ql0');}
+  else if(key==='shield'){goTo('s0');}
+  else if(key==='toolkit'){goTo('toolkit');}
+  else if(key==='home'){goTo('home');}
+  else if(key==='profile'){renderProfileChart();renderShieldList('profileShieldList');switchProfileTab('overview');goTo('profile');}
+}
+
+// ── PROFILE TABS ─────────────────────────────────────────────────────
+function switchProfileTab(tab) {
+  const isLogs = tab === 'logs';
+  const ov = document.getElementById('profile-overview');
+  const lg = document.getElementById('profile-logs');
+  if (ov) ov.style.display = isLogs ? 'none' : 'flex';
+  if (lg) { lg.style.display = isLogs ? 'flex' : 'none'; lg.style.flexDirection = 'column'; }
+  const to = document.getElementById('tab-overview');
+  const tl = document.getElementById('tab-logs');
+  if (to) { to.style.borderBottomColor = isLogs ? 'transparent' : 'var(--sage)'; to.style.color = isLogs ? 'var(--muted)' : 'var(--sage)'; }
+  if (tl) { tl.style.borderBottomColor = isLogs ? 'var(--sage)' : 'transparent'; tl.style.color = isLogs ? 'var(--sage)' : 'var(--muted)'; }
+  if (isLogs) renderLogEntries();
+}
+
+// ── PAST LOG DATA ─────────────────────────────────────────────────────
+const seedLogs = [
+  { date:'Mon, Apr 28', week:1, moods:['Anxious','Frustrated'], drank:true, drinks:4, shield:'Not needed', urge:7, triggers:['Social pressure','Habit'], note:"House party got out of hand. Everyone kept refilling my cup without asking. Didn't have a plan." },
+  { date:'Wed, Apr 30', week:1, moods:['Low'], drank:false, drinks:0, shield:'Not needed', urge:3, triggers:['Boredom','Stress'], note:'Stayed in. Felt the pull but distracted myself. Lecture notes actually made sense the next morning.' },
+  { date:'Fri, May 2', week:1, moods:['Anxious'], drank:true, drinks:5, shield:'Not needed', urge:8, triggers:['FOMO','Peer offers','Celebration'], note:"Birthday night. Said no to shots twice but caved the third time. Need a better line." },
+  { date:'Mon, May 5', week:2, moods:['Calm','Grateful'], drank:false, drinks:0, shield:'Not needed', urge:2, triggers:['Habit'], note:'Started the Quick-Log properly. Feels good to have somewhere to put this.' },
+  { date:'Thu, May 8', week:2, moods:['Proud','Relieved'], drank:true, drinks:2, shield:'Used — it helped', urge:5, triggers:['Social pressure','Peer offers'], note:'After-work thing. Used my "early start" line and it actually worked. Only had two. Shield felt real tonight.' },
+  { date:'Sat, May 10', week:2, moods:['Frustrated','Low'], drank:true, drinks:3, shield:"Used — didn't fully work", urge:7, triggers:['FOMO','Emotions'], note:"Pre-drinks moved faster than I planned for. Held my ground better than last time but not perfect." },
+  { date:'Tue, May 13', week:3, moods:['Calm','Proud'], drank:false, drinks:0, shield:'Not needed', urge:1, triggers:[], note:'Stayed home. Barely thought about it.' },
+  { date:'Thu, May 15', week:3, moods:['Anxious','Grateful'], drank:true, drinks:2, shield:'Used — it helped', urge:6, triggers:['Social pressure','Celebration'], note:'' }
+];
+let liveLogEntries = [];
+
+function renderLogEntries() {
+  const container = document.getElementById('logEntriesList');
+  if (!container) return;
+  const allLogs = [...liveLogEntries, ...seedLogs];
+  if (allLogs.length === 0) {
+    container.innerHTML = `<div style="background:var(--surface2);border:0.5px dashed var(--border2);border-radius:var(--border-radius-lg);padding:20px;text-align:center"><p style="font-size:13px;color:var(--muted)">No entries yet — complete a check-in first.</p></div>`;
+    return;
+  }
+  container.innerHTML = allLogs.map(e => {
+    const drankText = e.drank ? `${e.drinks} drink${e.drinks===1?'':'s'}` : 'None';
+    const drankColor = e.drank && e.drinks>=4 ? '#D97706' : e.drank ? 'var(--ink)' : 'var(--sage)';
+    const urgeColor = e.urge>=7 ? '#D97706' : e.urge>=4 ? 'var(--ink)' : 'var(--sage)';
+    const shieldUsed = e.shield && e.shield.startsWith('Used');
+    const shieldBg = shieldUsed && e.shield.includes('helped') ? 'var(--sage-pale)' : shieldUsed ? 'var(--amber-pale)' : 'var(--surface2)';
+    const shieldColor = shieldUsed && e.shield.includes('helped') ? 'var(--sage)' : shieldUsed ? 'var(--amber-mid)' : 'var(--muted)';
+    const isWk3 = e.week===3;
+    const moodTags = e.moods.map(m=>`<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--surface2);border:0.5px solid var(--border);color:var(--ink)">${m}</span>`).join('');
+    const trigTags = e.triggers.length ? e.triggers.map(t=>`<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--blue-pale);border:0.5px solid var(--blue-border);color:var(--blue-mid)">${t}</span>`).join('') : '';
+    return `<div style="background:var(--surface);border:0.5px solid ${isWk3?'var(--sage-light)':'var(--border)'};border-radius:var(--border-radius-lg);overflow:hidden">
+      <div style="padding:10px 14px;background:${isWk3?'var(--sage-pale)':'var(--surface2)'};border-bottom:0.5px solid ${isWk3?'var(--sage-light)':'var(--border)'};display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:8px">
+          <p style="font-size:13px;font-weight:700;color:${isWk3?'var(--sage)':'var(--ink)'}">${e.date}</p>
+          <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:${isWk3?'var(--sage)':'var(--surface)'};color:${isWk3?'white':'var(--muted)'};border:${isWk3?'none':'0.5px solid var(--border)'}">Wk ${e.week}</span>
+        </div>
+        <span style="font-size:11px;color:var(--muted)">urge ${e.urge}/10</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:0.5px solid var(--border)">
+        <div style="padding:10px 12px;border-right:0.5px solid var(--border)">
+          <p style="font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Drinks</p>
+          <p style="font-size:16px;font-weight:700;color:${drankColor}">${drankText}</p>
+        </div>
+        <div style="padding:10px 12px;border-right:0.5px solid var(--border)">
+          <p style="font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Urge</p>
+          <p style="font-size:16px;font-weight:700;color:${urgeColor}">${e.urge}/10</p>
+        </div>
+        <div style="padding:10px 12px;background:${shieldBg}">
+          <p style="font-size:10px;color:var(--muted);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Shield</p>
+          <p style="font-size:11px;font-weight:600;color:${shieldColor};line-height:1.3">${e.shield}</p>
+        </div>
+      </div>
+      <div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:5px${e.note||trigTags?';border-bottom:0.5px solid var(--border)':''}">${moodTags}${trigTags?'&nbsp;'+trigTags:''}</div>
+      ${e.note?`<div style="padding:10px 14px"><p style="font-size:13px;color:var(--muted);line-height:1.55;font-style:italic">"${e.note}"</p></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// Per-day drink data: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+const drinkHistory = {
+  1: [2, 0, 1, 0, 4, 5, 2],   // Week 1: 14 total
+  2: [0, 1, 0, 2, 3, 2, 1],   // Week 2: 9 total
+  3: [0, 1, 0, 2, 0, 0, 0]    // Week 3 so far: 3 total (Thu is today)
+};
+const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let chartWeek = 3;
+
+function renderProfileChart() {
+  // Sync current week drinks from log state into history
+  const liveTotal = parseInt(document.getElementById('weekDrinks').textContent) || 3;
+  // Update week 3 to reflect logged total (spread across known days)
+  document.getElementById('profileCurrentDrinks').textContent = liveTotal;
+
+  // Build week tabs
+  const tabs = document.getElementById('chartWeekTabs');
+  if (tabs) {
+    tabs.innerHTML = [1,2,3].map(w => {
+      const isActive = w === chartWeek;
+      return `<button onclick="setChartWeek(${w})" style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;border:0.5px solid ${isActive ? 'var(--sage-light)' : 'var(--border)'};background:${isActive ? 'var(--sage-pale)' : 'none'};color:${isActive ? 'var(--sage)' : 'var(--muted)'};cursor:pointer">Wk ${w}</button>`;
+    }).join('');
+  }
+
+  const data = drinkHistory[chartWeek] || [0,0,0,0,0,0,0];
+  const max = Math.max(...data, 1);
+  const today = new Date().getDay(); // 0=Sun,1=Mon,...6=Sat
+  // Convert JS day (0=Sun) to Mon-indexed (0=Mon)
+  const todayMon = today === 0 ? 6 : today - 1;
+
+  const chart = document.getElementById('profileChart');
+  const labelRow = document.getElementById('profileChartLabels');
+  if (!chart || !labelRow) return;
+
+  chart.innerHTML = data.map((v, i) => {
+    const pct = max > 0 ? Math.round((v / max) * 100) : 0;
+    const isToday = chartWeek === 3 && i === todayMon;
+    const isFuture = chartWeek === 3 && i > todayMon;
+    const barColor = isFuture
+      ? 'var(--border)'
+      : v === 0
+        ? 'var(--surface2)'
+        : v >= 4
+          ? '#D97706'
+          : 'var(--sage-light)';
+    const borderColor = isFuture ? 'var(--border)' : v >= 4 ? '#FDE68A' : 'var(--sage-light)';
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%">
+      ${v > 0 && !isFuture ? `<span style="font-size:9px;font-weight:700;color:${v >= 4 ? '#D97706' : 'var(--sage)'}">${v}</span>` : '<span style="font-size:9px"> </span>'}
+      <div style="width:100%;border-radius:3px 3px 0 0;background:${barColor};border:${v > 0 && !isFuture ? `0.5px solid ${borderColor}` : 'none'};height:${isFuture || v === 0 ? '3px' : Math.max(pct, 8) + '%'};min-height:3px;transition:height .3s;${isToday ? 'outline:2px solid var(--sage);outline-offset:1px;' : ''}"></div>
+    </div>`;
+  }).join('');
+
+  labelRow.innerHTML = days.map((d, i) => {
+    const isToday = chartWeek === 3 && i === todayMon;
+    return `<div style="flex:1;text-align:center;font-size:10px;font-weight:${isToday ? '700' : '500'};color:${isToday ? 'var(--sage)' : 'var(--muted)'}">${d}</div>`;
+  }).join('');
+
+  // Peak day
+  const peakIdx = data.indexOf(Math.max(...data));
+  const peakEl = document.getElementById('profilePeakDay');
+  if (peakEl) peakEl.textContent = Math.max(...data) > 0 ? days[peakIdx] : '—';
+}
+
+function setChartWeek(w) {
+  chartWeek = w;
+  renderProfileChart();
+}
+
+function startLog(){
+  logState={emotions:[],drank:null,drinks:null,shield:null,shieldWorked:null,intensity:0,triggers:[],journal:''};
+  document.getElementById('drankYes').className='yn-btn';
+  document.getElementById('drankNo').className='yn-btn';
+  document.getElementById('drankDetails').style.display='none';
+  document.getElementById('shieldYes').className='yn-btn';
+  document.getElementById('shieldNo').className='yn-btn';
+  document.getElementById('shieldWorkedWrap').style.display='none';
+  document.getElementById('swYes').className='yn-btn';
+  document.getElementById('swNo').className='yn-btn';
+  document.getElementById('ql2Btn').disabled=true;
+  document.getElementById('ql3Btn').disabled=true;
+  document.getElementById('ql4Btn').disabled=true;
+  document.getElementById('journalText').value='';
+  document.getElementById('charCount').textContent='0';
+  const prompts=[
+    "What made last night feel that way for you?",
+    "Was there a moment where you felt in control — or where you didn't?",
+    "What's been on your mind going into social situations lately?",
+    "Was there a moment that stood out — good or hard?"
+  ];
+  document.getElementById('journalPromptText').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+  buildEmotionGrid();buildIntBar();buildTriggerChips();buildDrinkCount();
+  goTo('ql1');
+}
+
+function buildEmotionGrid(){
+  const g=document.getElementById('emotionGrid');g.innerHTML='';
+  emotions.forEach((e,i)=>{
+    const d=document.createElement('div');d.className='emotion-chip';d.id='ec'+i;
+    d.innerHTML=`<i class="ti ${e.icon} ec-icon" aria-hidden="true"></i><div><p class="ec-label">${e.label}</p><p class="ec-sub">${e.sub}</p></div>`;
+    d.onclick=()=>{
+      const idx=logState.emotions.indexOf(i);
+      if(idx>-1){logState.emotions.splice(idx,1);d.classList.remove('sel')}
+      else{logState.emotions.push(i);d.classList.add('sel')}
+      document.getElementById('ql1Btn').disabled=logState.emotions.length===0;
+    };
+    g.appendChild(d);
+  });
+}
+
+function setDrank(val){
+  logState.drank=val;logState.drinks=null;
+  document.getElementById('drankYes').className='yn-btn'+(val?' sel-yes':'');
+  document.getElementById('drankNo').className='yn-btn'+(!val?' sel-no':'');
+  const det=document.getElementById('drankDetails');
+  det.style.display=val?'flex':'none';
+  if(!val){logState.drinks=0;document.getElementById('ql2Btn').disabled=false;}
+  else{document.getElementById('ql2Btn').disabled=true;buildDrinkCount();}
+}
+function buildDrinkCount(){
+  const g=document.getElementById('drinkCount');g.innerHTML='';
+  [1,2,3,4,5,6,7,'8+'].forEach(n=>{
+    const b=document.createElement('button');
+    b.style.cssText='padding:12px;border:0.5px solid var(--border);border-radius:var(--border-radius-md);background:var(--surface);font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;transition:all .15s';
+    b.textContent=n;
+    b.onclick=()=>{
+      logState.drinks=n;document.getElementById('ql2Btn').disabled=false;
+      g.querySelectorAll('button').forEach(x=>{x.style.background='var(--surface)';x.style.borderColor='var(--border)';x.style.color='var(--ink)'});
+      b.style.background='var(--sage-pale)';b.style.borderColor='var(--sage-light)';b.style.color='var(--sage)';
+    };
+    g.appendChild(b);
+  });
+}
+
+function setShield(v){
+  logState.shield=v;logState.shieldWorked=null;
+  document.getElementById('shieldYes').className='yn-btn'+(v==='yes'?' sel-yes':'');
+  document.getElementById('shieldNo').className='yn-btn'+(v==='no'?' sel-no':'');
+  document.getElementById('shieldWorkedWrap').style.display=v==='yes'?'block':'none';
+  document.getElementById('swYes').className='yn-btn';document.getElementById('swNo').className='yn-btn';
+  document.getElementById('ql3Btn').disabled=(v==='yes');
+  if(v==='no')document.getElementById('ql3Btn').disabled=false;
+}
+function setShieldWorked(val){
+  logState.shieldWorked=val;
+  document.getElementById('swYes').className='yn-btn'+(val?' sel-yes':'');
+  document.getElementById('swNo').className='yn-btn'+(!val?' sel-no':'');
+  document.getElementById('ql3Btn').disabled=false;
+}
+
+function buildIntBar(){
+  const bar=document.getElementById('intBar');bar.innerHTML='';
+  for(let i=1;i<=10;i++){
+    const s=document.createElement('div');s.className='int-seg';
+    s.onclick=(v=>()=>{logState.intensity=v;refreshIntBar();document.getElementById('ql4Btn').disabled=false;})(i);
+    bar.appendChild(s);
+  }
+}
+function refreshIntBar(){
+  document.querySelectorAll('.int-seg').forEach((s,i)=>s.className='int-seg'+(logState.intensity>=i+1?' lit':''));
+  document.getElementById('intLabel').textContent=logState.intensity?urgeLabels[logState.intensity]:'Tap to rate';
+}
+
+function buildTriggerChips(){
+  const g=document.getElementById('triggerChips');g.innerHTML='';
+  triggerTags.forEach(t=>{
+    const b=document.createElement('button');
+    b.style.cssText='padding:7px 14px;border:0.5px solid var(--border);border-radius:20px;background:var(--surface);font-size:13px;color:var(--ink);cursor:pointer;transition:all .15s';
+    b.textContent=t;
+    b.onclick=()=>{
+      const idx=logState.triggers.indexOf(t);
+      if(idx>-1){logState.triggers.splice(idx,1);b.style.background='var(--surface)';b.style.borderColor='var(--border)';b.style.color='var(--ink)';}
+      else{logState.triggers.push(t);b.style.background='var(--sage-pale)';b.style.borderColor='var(--sage-light)';b.style.color='var(--sage)';}
+    };
+    g.appendChild(b);
+  });
+}
+
+function updateChar(){
+  const v=document.getElementById('journalText').value;
+  logState.journal=v;document.getElementById('charCount').textContent=v.length;
+}
+
+function submitLog(){
+  logState.journal=document.getElementById('journalText').value;
+  const moodNames=logState.emotions.map(i=>emotions[i].label).join(', ')||'Not recorded';
+  const drankStr=logState.drank==null?'Not answered':logState.drank?`Yes (${logState.drinks||'?'} drink${logState.drinks===1?'':'s'})`:'No';
+  const shieldStr=logState.shield==null?'Not answered':logState.shield==='yes'?(logState.shieldWorked?'Used — it helped':'Used — didn\'t fully work'):'Not needed';
+  const urgeStr=logState.intensity?`${logState.intensity}/10 — ${urgeLabels[logState.intensity]}`:'Not rated';
+  document.getElementById('sumMood').textContent=moodNames;
+  document.getElementById('sumDrank').textContent=drankStr;
+  document.getElementById('sumShield').textContent=shieldStr;
+  document.getElementById('sumUrge').textContent=urgeStr;
+  if(logState.drank&&logState.drinks){
+    const d=parseInt(document.getElementById('weekDrinks').textContent)||0;
+    const n=logState.drinks==='8+'?8:parseInt(logState.drinks)||0;
+    document.getElementById('weekDrinks').textContent=d+n;
+    document.getElementById('qlWeekDrinks').textContent=d+n;
+  }
+  if(logState.shield==='yes'){
+    const s=parseInt(document.getElementById('shieldUsed').textContent)||0;
+    document.getElementById('shieldUsed').textContent=(s+1)+'×';
+    document.getElementById('qlShieldUsed').textContent=(s+1)+'×';
+  }
+  const e=parseInt(document.getElementById('qlEntries').textContent)||0;
+  document.getElementById('qlEntries').textContent=e+1;
+  // Push to live log history
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  liveLogEntries.unshift({
+    date: dateStr,
+    week: 3,
+    moods: logState.emotions.map(i=>emotions[i].label),
+    drank: !!logState.drank,
+    drinks: logState.drank ? (logState.drinks==='8+'?8:parseInt(logState.drinks)||0) : 0,
+    shield: logState.shield==='yes' ? (logState.shieldWorked ? 'Used — it helped' : "Used — didn't fully work") : logState.shield==='no' ? 'Not needed' : 'Not answered',
+    urge: logState.intensity||0,
+    triggers: [...logState.triggers],
+    note: logState.journal||''
+  });
+  goTo('ql6');
+}
+
+// ── TOOLKIT ARTICLE CONTENT ──────────────────────────────────────────
+// Each article is a series of slides. Each slide has: emoji, heading, body, and optional stat/callout.
+const articles = {
+
+  selfmon: {
+    svgIcon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 8 5 11 19 14 9 16 12 22 12"/></svg>`,
+    iconBg:'#FFF1F2', iconColor:'#BE123C',
+    tag:'Core technique', tagBg:'#FFF1F2', tagColor:'#BE123C', tagBorder:'#FECDD3',
+    title:'Self-Monitoring',
+    slides:[
+      {
+        emoji:'🤔',
+        heading:'Quick question.',
+        body:'How many drinks did you have last week?',
+        callout:{text:'Most people guess wrong. Not because they\'re lying — just because we\'re not paying attention.', bg:'#FFF1F2', border:'#FECDD3', color:'#9F1239'}
+      },
+      {
+        emoji:'🔬',
+        heading:'Researchers tested 42 different techniques.',
+        body:'They looked at 18 studies and over 7,000 people trying to cut down on alcohol. They wanted to know: which tools actually work?',
+        callout:{text:'Only ONE technique came out on top with strong statistical evidence.', bg:'#FFF1F2', border:'#FECDD3', color:'#9F1239'}
+      },
+      {
+        emoji:'📝',
+        heading:'Just... writing it down.',
+        body:'Not therapy. Not medication. Not a 12-step program. The single most effective technique was simply <strong>tracking what you drink</strong>.',
+        callout:{text:'Studies that included self-monitoring produced outcomes more than 3× better than those that didn\'t. (Michie et al., 2012)', bg:'#FFF1F2', border:'#FECDD3', color:'#9F1239'}
+      },
+      {
+        emoji:'🧠',
+        heading:'Why does it even work?',
+        body:'When you log something, you create a moment of awareness right when it matters. You\'re not recalling from memory days later — you\'re actually noticing in the moment.',
+        callout:{text:'That tiny moment of attention is what starts to shift behavior. No willpower required.', bg:'#FFF1F2', border:'#FECDD3', color:'#9F1239'}
+      },
+      {
+        emoji:'⚡',
+        heading:'That\'s why Quick-Log exists.',
+        body:'It\'s kept short on purpose. Research shows that if logging feels like a chore, people stop doing it. The goal isn\'t a detailed diary — it\'s a quick honest check-in, every day.',
+        callout:{text:'Even imperfect logs work. Consistency matters more than completeness.', bg:'#FFF1F2', border:'#FECDD3', color:'#9F1239'}
+      },
+      {
+        emoji:'📚',
+        heading:'Source',
+        body:'<em>Michie, S. et al. (2012). Identification of behavior change techniques to reduce excessive alcohol consumption. Addiction, 107(8), 1431–1440.</em>',
+        callout:null
+      }
+    ]
+  },
+
+  ifthen: {
+    svgIcon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="9"/><path d="M12 9 C12 9 7 12 7 17"/><path d="M12 9 C12 9 17 12 17 17"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><circle cx="12" cy="3" r="1.5" fill="#6D28D9"/></svg>`,
+    iconBg:'#F5F3FF', iconColor:'#6D28D9',
+    tag:'Module 3', tagBg:'#F5F3FF', tagColor:'#6D28D9', tagBorder:'#DDD6FE',
+    title:'If–Then Planning',
+    slides:[
+      {
+        emoji:'😬',
+        heading:'Picture this.',
+        body:'You\'re at a pre-drinks. Rounds are moving fast. Someone shoves a drink in your hand. You told yourself you\'d take it easy tonight.',
+        callout:{text:'What happens next usually has nothing to do with how much you "want" to cut down.', bg:'#F5F3FF', border:'#DDD6FE', color:'#4C1D95'}
+      },
+      {
+        emoji:'📊',
+        heading:'Good intentions mostly don\'t work.',
+        body:'Studies tracking health behavior found that even people with strong intentions to change only followed through about <strong>half the time</strong>.',
+        callout:{text:'Wanting to drink less ≠ drinking less. The gap between intention and action is a real, documented problem.', bg:'#F5F3FF', border:'#DDD6FE', color:'#4C1D95'}
+      },
+      {
+        emoji:'🔑',
+        heading:'The fix is weirdly simple.',
+        body:'Instead of a vague goal ("I\'ll take it easy"), you make a specific plan for a specific moment. <strong>If [this happens], then I will [do this].</strong>',
+        callout:{text:'This is called an implementation intention — and it\'s one of the most replicated findings in behavior change psychology.', bg:'#F5F3FF', border:'#DDD6FE', color:'#4C1D95'}
+      },
+      {
+        emoji:'🤖',
+        heading:'It basically pre-programs you.',
+        body:'Once you\'ve made the plan, your brain stores it. When the situation actually arrives, your response fires automatically — before you\'ve had time to talk yourself out of it.',
+        callout:{text:'A review of 94 studies found if–then plans had a strong positive effect on goal achievement. (Gollwitzer & Sheeran, 2006)', bg:'#F5F3FF', border:'#DDD6FE', color:'#4C1D95'}
+      },
+      {
+        emoji:'🎯',
+        heading:'Vague plans don\'t count.',
+        body:'"I\'ll try to drink less" is not a plan. The research is clear: the plan needs a <strong>specific situation</strong> and a <strong>specific action</strong>. The more concrete, the better it works.',
+        callout:{text:'"If they start doing rounds and I\'m included, then I\'ll say I\'m on antibiotics and get a Coke."  That\'s a plan.', bg:'#F5F3FF', border:'#DDD6FE', color:'#4C1D95'}
+      },
+      {
+        emoji:'🛡️',
+        heading:'That\'s the whole point of the Shield.',
+        body:'The Social Shield builder forces you to pick a real situation and a real response — not because it\'s pedantic, but because that specificity is literally what makes it work.',
+        callout:null
+      },
+      {
+        emoji:'📚',
+        heading:'Source',
+        body:'<em>Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69–119.</em>',
+        callout:null
+      }
+    ]
+  },
+
+  norms: {
+    svgIcon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2D6A4F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="16" rx="1"/><polyline points="4 8 10 11 17 6" stroke-width="1.5"/><polyline points="14 11 18 8" stroke-width="1.5"/></svg>`,
+    iconBg:'#D8F3DC', iconColor:'#2D6A4F',
+    tag:'Social norms', tagBg:'#D8F3DC', tagColor:'#2D6A4F', tagBorder:'#52B788',
+    title:'Normative Feedback',
+    slides:[
+      {
+        emoji:'👀',
+        heading:'Everyone at the party seems to be drinking loads.',
+        body:'So you figure that\'s just what people do. That\'s the norm. If you\'re going to fit in, you should probably match it, right?',
+        callout:{text:'Here\'s the thing: you\'re almost certainly wrong about what the norm actually is.', bg:'#D8F3DC', border:'#52B788', color:'#1B4332'}
+      },
+      {
+        emoji:'🤯',
+        heading:'Most people overestimate how much others drink.',
+        body:'It\'s a well-documented illusion. Heavy drinkers are more visible and memorable at social events. The people who left early or stuck to soft drinks barely register.',
+        callout:{text:'Research confirms this misperception is widespread — and the bigger your overestimate, the more you tend to drink. (Garnett et al., 2015)', bg:'#D8F3DC', border:'#52B788', color:'#1B4332'}
+      },
+      {
+        emoji:'📉',
+        heading:'Correcting the illusion actually helps.',
+        body:'When people are shown accurate data about how much their actual peers drink, it creates genuine motivation to cut back — not because of guilt, but because the "norm" they were following turns out not to exist.',
+        callout:{text:'This is personalised by age and gender, because drinking norms vary a lot across groups.', bg:'#D8F3DC', border:'#52B788', color:'#1B4332'}
+      },
+      {
+        emoji:'📱',
+        heading:'One honest caveat.',
+        body:'A 2025 study found this technique works better face-to-face in a lab than through an app. We\'re being upfront about that.',
+        callout:{text:'It still works — just not quite as strongly when delivered remotely. That\'s why it\'s one tool here, not the only one. (Neighbors et al., 2025)', bg:'#D8F3DC', border:'#52B788', color:'#1B4332'}
+      },
+      {
+        emoji:'📚',
+        heading:'Sources',
+        body:'<em>Garnett, C. et al. (2015). Normative misperceptions about alcohol use in the general population of drinkers. Addictive Behaviors, 42, 203–206.</em><br><br><em>Neighbors, C. et al. (2025). Incentives and delivery modality as moderators of a web-based PNF intervention. Psychology of Addictive Behaviors, 39(8), 763–779.</em>',
+        callout:null
+      }
+    ]
+  },
+
+  goalsetting: {
+    svgIcon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="#1D4ED8"/></svg>`,
+    iconBg:'#EFF6FF', iconColor:'#1D4ED8',
+    tag:'Module 1', tagBg:'#EFF6FF', tagColor:'#1D4ED8', tagBorder:'#BFDBFE',
+    title:'Goal Setting',
+    slides:[
+      {
+        emoji:'💭',
+        heading:'"I should probably drink less."',
+        body:'You\'ve thought it. Most people have. But that thought alone rarely changes anything. Here\'s why — and what actually does.',
+        callout:{text:'The difference between a thought and a goal is specificity. And specificity is everything.', bg:'#EFF6FF', border:'#BFDBFE', color:'#1E3A8A'}
+      },
+      {
+        emoji:'🔁',
+        heading:'Your brain needs a target to aim at.',
+        body:'Research on self-regulation describes a loop: you need a clear standard, a way to track progress against it, and the ability to adjust when you fall short. Without the standard, the loop doesn\'t run.',
+        callout:{text:'That\'s why "I want to drink less" doesn\'t work on its own — it\'s not concrete enough to measure against.', bg:'#EFF6FF', border:'#BFDBFE', color:'#1E3A8A'}
+      },
+      {
+        emoji:'✍️',
+        heading:'Your "why" is your standard.',
+        body:'The "I want to drink less because…" prompt in Module 1 isn\'t just onboarding fluff. It\'s you defining what you\'re actually aiming for. The more personal and specific your reason, the more it works.',
+        callout:{text:'"Drink less" is weak. "Drink less so I actually remember my weekends" is something your brain can work with.', bg:'#EFF6FF', border:'#BFDBFE', color:'#1E3A8A'}
+      },
+      {
+        emoji:'👁️',
+        heading:'Why it lives on your home screen.',
+        body:'A goal you\'ve forgotten isn\'t functioning as a goal. That\'s not poetic — it\'s literal. Research shows goals need to be mentally active to influence your behavior.',
+        callout:{text:'The Drink Less app (which Pour Judgement is modelled on) kept the motivation statement permanently visible for exactly this reason. (Garnett et al., 2018)', bg:'#EFF6FF', border:'#BFDBFE', color:'#1E3A8A'}
+      },
+      {
+        emoji:'🔗',
+        heading:'It\'s also what makes the Shield work.',
+        body:'The if–then plans in Module 3 only hold up when there\'s a strong underlying motivation behind them. Your reason from Week 1 is what powers everything else in the program.',
+        callout:null
+      },
+      {
+        emoji:'📚',
+        heading:'Source',
+        body:'<em>Garnett, C., Crane, D., West, R., Brown, J., & Michie, S. (2018). The development of Drink Less: an alcohol reduction smartphone app for excessive drinkers. Translational Behavioral Medicine, 9(3), 296–307.</em>',
+        callout:null
+      }
+    ]
+  },
+
+  appdesign: {
+    svgIcon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="13" y2="11"/></svg>`,
+    iconBg:'#FFF7ED', iconColor:'#C2410C',
+    tag:'Design', tagBg:'#FFF7ED', tagColor:'#C2410C', tagBorder:'#FED7AA',
+    title:'How This App Was Built',
+    slides:[
+      {
+        emoji:'📲',
+        heading:'Most alcohol apps are kind of useless.',
+        body:'Researchers looked at the most popular alcohol-related apps and found the vast majority had been built with <strong>zero reference to scientific evidence</strong>. Some even gave medically inaccurate information.',
+        callout:{text:'Looking good in the App Store and actually working are very different things.', bg:'#FFF7ED', border:'#FED7AA', color:'#7C2D12'}
+      },
+      {
+        emoji:'🧪',
+        heading:'This one started with the research.',
+        body:'Pour Judgement follows the same development process used to build Drink Less — an app developed by UCL researchers who spent years identifying which specific techniques have actual evidence behind them.',
+        callout:{text:'Every feature maps to a named, tested behavior change technique. Nothing is in here because it "seemed like a good idea."', bg:'#FFF7ED', border:'#FED7AA', color:'#7C2D12'}
+      },
+      {
+        emoji:'📋',
+        heading:'The techniques that made the cut.',
+        body:'After reviewing the literature and running expert consultations, the strongest candidates were: self-monitoring, action planning, goal setting, and normative feedback.',
+        callout:{text:'Each of these has independent research support for reducing alcohol consumption in the real world.', bg:'#FFF7ED', border:'#FED7AA', color:'#7C2D12'}
+      },
+      {
+        emoji:'📵',
+        heading:'Why it has to work offline.',
+        body:'The moments you most need support — someone handing you a drink at a party, rounds starting at the pub — are exactly the moments when you might have no signal.',
+        callout:{text:'An app that only works on Wi-Fi is useless in the situations that actually matter.', bg:'#FFF7ED', border:'#FED7AA', color:'#7C2D12'}
+      },
+      {
+        emoji:'📚',
+        heading:'Source',
+        body:'<em>Garnett, C., Crane, D., West, R., Brown, J., & Michie, S. (2018). The development of Drink Less: an alcohol reduction smartphone app for excessive drinkers. Translational Behavioral Medicine, 9(3), 296–307.</em>',
+        callout:null
+      }
+    ]
+  }
+
+};
+
+// ── ARTICLE READER STATE ─────────────────────────────────────────────
+let currentArticle = null;
+let currentSlide = 0;
+
+function openArticle(key) {
+  currentArticle = articles[key];
+  currentSlide = 0;
+  if (!currentArticle) return;
+  renderSlide();
+  goTo('toolkit-article');
+}
+
+function renderSlide() {
+  const a = currentArticle;
+  const s = a.slides[currentSlide];
+  const total = a.slides.length;
+  const isLast = currentSlide === total - 1;
+  const body = document.getElementById('articleBody');
+
+  // progress bar segments
+  let dots = '';
+  for (let i = 0; i < total; i++) {
+    dots += `<div style="flex:1;height:3px;border-radius:2px;background:${i <= currentSlide ? a.iconColor : 'var(--border)'};transition:background .3s"></div>`;
+  }
+
+  const calloutHtml = s.callout ? `
+    <div style="background:${s.callout.bg};border:0.5px solid ${s.callout.border};border-radius:var(--border-radius-lg);padding:14px 16px;flex-shrink:0">
+      <p style="font-size:14px;color:${s.callout.color};line-height:1.55;font-weight:500">${s.callout.text}</p>
+    </div>` : '';
+
+  // back arrow SVG
+  const backArrow = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
+  // forward arrow SVG
+  const fwdArrow = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+  // × close SVG
+  const closeX = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <div style="display:flex;gap:4px;flex:1">${dots}</div>
+      <span style="font-size:11px;color:var(--muted);flex-shrink:0;font-weight:500">${currentSlide + 1}/${total}</span>
+      <button onclick="goTo('toolkit')" style="width:28px;height:28px;border-radius:50%;background:var(--surface2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <div style="width:40px;height:40px;border-radius:var(--border-radius-md);background:${a.iconBg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        ${a.svgIcon}
+      </div>
+      <p style="font-size:13px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.06em">${a.title}</p>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 0">
+      <p style="font-size:44px;line-height:1;flex-shrink:0">${s.emoji}</p>
+      <p style="font-size:22px;font-weight:700;color:var(--ink);line-height:1.25;flex-shrink:0">${s.heading}</p>
+      <p style="font-size:15px;color:var(--ink);line-height:1.65;flex-shrink:0">${s.body}</p>
+      ${calloutHtml}
+    </div>
+
+    <div style="display:flex;gap:10px;flex-shrink:0;padding-top:4px">
+      ${currentSlide > 0
+        ? `<button onclick="prevSlide()" style="width:52px;height:52px;border-radius:50%;background:var(--surface2);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);flex-shrink:0">${backArrow}</button>`
+        : `<div style="width:52px;height:52px;flex-shrink:0"></div>`
+      }
+      <button onclick="${isLast ? "goTo('toolkit')" : 'nextSlide()'}" style="flex:1;height:52px;border-radius:26px;background:${isLast ? 'var(--surface2)' : a.iconColor};border:${isLast ? '0.5px solid var(--border)' : 'none'};display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:${isLast ? 'var(--muted)' : 'white'};font-size:15px;font-weight:600">
+        ${isLast ? 'Done' : 'Continue'} ${fwdArrow}
+      </button>
+    </div>
+  `;
+
+  body.scrollTop = 0;
+}
+
+function nextSlide() {
+  if (currentArticle && currentSlide < currentArticle.slides.length - 1) {
+    currentSlide++;
+    renderSlide();
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    currentSlide--;
+    renderSlide();
+  }
+}
+
+// ── WEEK SLIDER DATA ─────────────────────────────────────────────────
+const weekData = [
+  {
+    num:1, label:'Goals & Baseline', shortLabel:'Goals', state:'done',
+    title:'Set your personal benchmark',
+    goal:'Complete the AUDIT assessment to categorise your risk level. Write your motivation statement — "I want to drink less because…". This is your anchor for the entire program. Without a clearly defined goal, the self-monitoring loop has nothing to compare against.'
+  },
+  {
+    num:2, label:'Self-Monitoring', shortLabel:'Self-Log', state:'done',
+    title:'Start logging honestly',
+    goal:'Use Quick-Log every day. Record what you drank, how you felt, and how strong the urge was. Research shows self-recording is the single most effective active ingredient in alcohol reduction — the act of logging is itself the intervention.'
+  },
+  {
+    num:3, label:'Social Shield', shortLabel:'Shield', state:'active',
+    title:'Build your if–then plans',
+    goal:'Identify 2–3 social situations where you feel pressure to drink. For each one, write a specific if–then response and save it to your shield library. Pin your strongest plan to your lock screen before your next social event.'
+  },
+  {
+    num:4, label:'Action Planning + Inhibitor', shortLabel:'Plans +\nGame', state:'upcoming',
+    title:'Plans meet brain training',
+    goal:'Expand your if–then library to cover more situations. This week also introduces The Inhibitor — a short daily game that retrains your brain\'s automatic pull toward alcohol. You\'ll swipe away alcohol cues and approach healthier alternatives, strengthening the frontal lobe functions responsible for decision-making and impulse control.'
+  },
+  {
+    num:5, label:'Action Planning + Inhibitor', shortLabel:'Plans +\nGame', state:'upcoming',
+    title:'Deeper plans, sharper responses',
+    goal:'Tackle your hardest scenarios — birthday nights, multi-day events, work socials. Build backup plans for when your first response doesn\'t land. Continue The Inhibitor daily: the cognitive training effect builds over repeated sessions and begins to change how your brain processes alcohol-related cues automatically.'
+  },
+  {
+    num:6, label:'Inhibitory Control Training', shortLabel:'Brain\nTraining', state:'upcoming',
+    title:'Retraining your automatic responses',
+    goal:'This week focuses on The Inhibitor. By this point the training is targeting the same frontal lobe pathways that fire when you\'re handed a drink and feel the pull before you\'ve consciously decided anything. Pair each session with a review of your Quick-Log — which urge triggers are weakening?'
+  },
+  {
+    num:7, label:'Inhibitory Control Training', shortLabel:'Brain\nTraining', state:'upcoming',
+    title:'Automatic resistance',
+    goal:'Final week of The Inhibitor. The goal is for your trained responses to fire before deliberate willpower is needed — the same mechanism your if–then plans exploit, but applied to cognitive reflexes. Review your shield library: which plans feel automatic now? Which still need conscious effort?'
+  },
+  {
+    num:8, label:'Maintenance & Relapse Prevention', shortLabel:'Review', state:'upcoming',
+    title:'Build for what comes next',
+    goal:'Review your full eight-week arc using your digital trace — drinks logged, urge patterns, shields used. Your complete if–then library is saved and stays with you after the program ends. Set a 30-day goal and identify your two highest-risk scenarios going forward. The tools don\'t disappear — this is about knowing how to use them independently.'
+  }
+];
+
+let selectedWeek = 3;
+
+function renderWeekSlider() {
+  const slider = document.getElementById('weekSlider');
+  if (!slider) return;
+  slider.innerHTML = weekData.map(w => {
+    const isDone = w.state === 'done';
+    const isActive = w.state === 'active';
+    const isSelected = w.num === selectedWeek;
+    const bg = isSelected
+      ? (isDone ? 'var(--sage)' : isActive ? 'var(--sage)' : 'var(--ink)')
+      : (isDone ? 'var(--sage-pale)' : isActive ? 'var(--sage-pale)' : 'var(--surface)');
+    const textColor = isSelected ? 'white' : (isDone || isActive ? 'var(--sage)' : 'var(--muted)');
+    const border = isSelected ? 'none' : (isDone || isActive ? '0.5px solid var(--sage-light)' : '0.5px solid var(--border)');
+    const numColor = isSelected ? 'white' : (isDone ? 'var(--sage)' : isActive ? 'var(--sage)' : 'var(--muted)');
+
+    return `<div onclick="selectWeek(${w.num})" style="flex-shrink:0;width:72px;border-radius:var(--border-radius-lg);background:${bg};border:${border};padding:10px 8px;cursor:pointer;transition:all .2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <p style="font-size:18px;font-weight:800;color:${numColor};line-height:1">${w.num}</p>
+      <p style="font-size:9px;font-weight:600;color:${isSelected ? 'rgba(255,255,255,.8)' : 'var(--muted)'};text-transform:uppercase;letter-spacing:.05em;line-height:1.3;text-align:center;white-space:pre-line">${w.shortLabel}</p>
+      ${isDone && !isSelected ? '<div style="width:16px;height:2px;border-radius:1px;background:var(--sage-light);margin-top:2px"></div>' : ''}
+      ${isActive && !isSelected ? '<div style="width:6px;height:6px;border-radius:50%;background:var(--sage);margin-top:2px"></div>' : ''}
+    </div>`;
+  }).join('');
+  renderWeekDetail();
+
+  // scroll active week into view
+  setTimeout(() => {
+    const activeCard = slider.children[selectedWeek - 1];
+    if (activeCard) activeCard.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  }, 50);
+}
+
+function selectWeek(num) {
+  selectedWeek = num;
+  renderWeekSlider();
+}
+
+function renderWeekDetail() {
+  const detail = document.getElementById('weekDetail');
+  const label = document.getElementById('weekDetailLabel');
+  const title = document.getElementById('weekDetailTitle');
+  const goal = document.getElementById('weekDetailGoal');
+  const w = weekData.find(x => x.num === selectedWeek);
+  if (!w || !detail) return;
+  detail.style.display = 'block';
+  label.textContent = `Week ${w.num} · ${w.label}`;
+  title.textContent = w.title;
+  goal.textContent = w.goal;
+
+  // tint border for done/active
+  detail.style.borderColor = (w.state === 'done' || w.state === 'active') ? 'var(--sage-light)' : 'var(--border)';
+  detail.style.background = (w.state === 'done' || w.state === 'active') ? 'var(--sage-pale)' : 'var(--surface)';
+  label.style.color = (w.state === 'done' || w.state === 'active') ? 'var(--sage)' : 'var(--muted)';
+  title.style.color = (w.state === 'done' || w.state === 'active') ? 'var(--sage)' : 'var(--ink)';
+  goal.style.color = (w.state === 'done' || w.state === 'active') ? 'var(--sage-mid)' : 'var(--muted)';
+}
+
+renderScenarios(scenarios);
+const h=new Date().getHours();
+const greeting=h<12?'Good morning, Alex.':h<17?'Good afternoon, Alex.':'Good evening, Alex.';
+document.getElementById('homeGreeting').textContent=greeting;
+document.getElementById('qlGreeting').textContent=h<12?'Morning check-in.':h<17?'Afternoon check-in.':'Evening check-in.';
+renderWeekSlider();
+renderShieldList('homeShieldList');
+renderShieldList('profileShieldList');
+</script>
+</body>
+</html>
